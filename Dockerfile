@@ -21,9 +21,12 @@ FROM debian:bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     git \
+    neovim \
     openssh-client \
     && rm -rf /var/lib/apt/lists/* \
     && git config --system --add safe.directory '*'
+
+ENV EDITOR=nvim VISUAL=nvim
 
 COPY --from=builder /src/target/release/gitui /usr/local/bin/gitui
 
