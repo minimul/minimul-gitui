@@ -12,9 +12,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /src
 
-# Query the GitHub branch ref so Docker invalidates the build cache whenever master updates
-ADD https://api.github.com/repos/gitui-org/gitui/git/refs/heads/master /tmp/gitui-master-ref.json
-
+# Reuse the cached source build; use --no-cache to fetch the latest master.
 RUN git clone --depth 1 --branch master https://github.com/gitui-org/gitui.git . \
     && cargo build --release --locked
 

@@ -8,7 +8,9 @@ Add the `dkgitui` bash function to `~/.bashrc` (adjust `$HOME/oss/gitui` to matc
 
 ```bash
 dkgitui() {
-  docker build -t gitui:master "$HOME/oss/gitui" || return 1
+  if ! docker image inspect gitui:master >/dev/null 2>&1; then
+    docker build -t gitui:master "$HOME/oss/gitui" || return 1
+  fi
 
   local ssh_args=()
   if [[ -n "$SSH_AUTH_SOCK" ]]; then
@@ -22,4 +24,10 @@ dkgitui() {
     "${ssh_args[@]}" \
     gitui:master "$@"
 }
+```
+
+The function reuses the existing image and builds it only if missing. To explicitly rebuild with the latest upstream `master` (or changes to the Dockerfile), run:
+
+```bash
+docker build --no-cache -t gitui:master "$HOME/oss/gitui"
 ```
